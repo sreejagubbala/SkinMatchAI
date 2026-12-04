@@ -1,0 +1,17 @@
+{
+  "name": "SkinMatch AI — Personalized beauty discovery",
+  "short_name": "SkinMatch AI",
+  "description": "Discover skin, hair, and body products matched to your concerns and preferences.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f4",
+  "theme_color": "#536b56",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

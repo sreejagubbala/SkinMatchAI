@@ -1,0 +1,60 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.netlify
+.render
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# Keep only the small catalogue/model files required by the app. Do not commit
+# raw review dumps, notebooks, temporary exports, or other source datasets.
+data/raw/*
+!data/raw/product_info.csv
+data/processed/*
+!data/processed/ingredient_features.csv
+!data/processed/product_sentiment.csv
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+**/.venv/
+.pytest_cache/
+.coverage
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local scratch and backup files
+*.backup
