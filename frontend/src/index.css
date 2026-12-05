@@ -3434,3 +3434,26 @@ body { background: var(--page); color: var(--ink-strong); }
   .image-source-badge { left: 8px; bottom: 8px; padding: 6px 8px; font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* Product media: shimmer placeholder and fade-in */
+.product-media { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.product-media img { width: 100%; height: 100%; object-fit: contain; padding: 24px; opacity: 0; transition: opacity .4s ease, transform .45s ease; }
+.product-media.is-ready img { opacity: 1; }
+.product-media.has-illustration img { padding: 0; object-fit: cover; }
+.product-media-shimmer, .skeleton-line { background: linear-gradient(100deg, #eef0ea 30%, #f8f9f5 50%, #eef0ea 70%); background-size: 200% 100%; animation: sm-shimmer 1.4s linear infinite; }
+.product-media-shimmer { position: absolute; inset: 0; }
+.skeleton-line { display: block; height: 12px; margin: 10px 0; border-radius: 6px; }
+.skeleton-line.is-short { width: 35%; } .skeleton-line.is-medium { width: 65%; } .skeleton-line.is-title { height: 22px; width: 80%; }
+@keyframes sm-shimmer { to { background-position: -200% 0; } }
+.catalogue-card-image-button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.catalogue-detail-media { aspect-ratio: 4 / 3; margin-bottom: 22px; border-radius: 18px; background: #f3f4ef; }
+.catalogue-detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+.catalogue-detail-stats div { padding: 12px; border: 1px solid var(--line-soft); border-radius: 14px; }
+.catalogue-detail-stats span { display: block; font-size: 11px; color: var(--ink-muted); }
+.catalogue-search { display: flex; align-items: center; gap: 10px; }
+.catalogue-search-clear { border: 0; background: none; color: inherit; cursor: pointer; }
+.catalogue-message { display: grid; justify-items: center; gap: 8px; }
+.catalogue-retry { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border: 1px solid #465d4b; border-radius: 999px; background: none; color: #465d4b; cursor: pointer; }
+.catalogue-status { text-align: center; color: var(--ink-muted); font-size: 13px; }
+h1, h2 { font-family: "Fraunces", Georgia, serif; }
+body { font-family: "Manrope", "Segoe UI", sans-serif; }
