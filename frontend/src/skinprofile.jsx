@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getIngredientInfo } from "./ingredientInfo";
-import { fallbackForCategory, useResolvedProductImage } from "./productImages";
-import { apiUrl } from "./api";
+import ProductImage from "./ProductImage";
+import { fetchJson } from "./api";
 import {
   Sparkles,
   ArrowRight,
@@ -12,8 +12,6 @@ import {
   FlaskConical,
 } from "lucide-react";
 
-
-const API_URL = apiUrl("recommendations");
 
 const skinTypes = ["Oily", "Dry", "Combination", "Normal", "Sensitive"];
 
@@ -88,21 +86,6 @@ function ProductCard({ product, index }) {
   const [detailsError, setDetailsError] = useState("");
   const [showDetails, setShowDetails] = useState(false);
   const [selectedIngredient, setSelectedIngredient] = useState("");
-  const { imageUrl: exactImageUrl, source: photoSource, attribution } = useResolvedProductImage(product.product_id);
-  const fallbackImage = fallbackForCategory(product.primary_category);
-  const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = imageFailed || !exactImageUrl ? fallbackImage : exactImageUrl;
-
-const category = String(
-  product.primary_category || product.category || product.secondary_category || ""
-).toLowerCase();
-const placeholder = category.includes("skin")
-  ? { label: "Skincare", key: "skincare" }
-  : category.includes("hair")
-  ? { label: "Hair care", key: "hair" }
-  : category.includes("body") || category.includes("bath")
-  ? { label: "Body essentials", key: "bath" }
-  : { label: "Beauty", key: "default" };
 
   const isSkincareProduct = String(product.primary_category || "").toLowerCase().includes("skin");
   const recommendationConcerns = parseList(product.ingredient_concerns);
@@ -136,28 +119,11 @@ const placeholder = category.includes("skin")
     setDetailsError("");
 
     try {
-      const response = await fetch(
-        apiUrl(`products/${encodeURIComponent(product.product_id)}`)
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          typeof data.detail === "string"
-            ? data.detail
-            : "Unable to load product details."
-        );
-      }
-
+      const data = await fetchJson(`products/${encodeURIComponent(product.product_id)}`);
       setDetails(data.product);
       setShowDetails(true);
     } catch (error) {
-      setDetailsError(
-        error.message === "Failed to fetch"
-          ? "Cannot connect to the product details service."
-          : error.message
-      );
+      setDetailsError(error.message || "Unable to load product details.");
     } finally {
       setDetailsLoading(false);
     }
@@ -165,26 +131,7 @@ const placeholder = category.includes("skin")
 
   return (
     <article className="recommendation-card">
-      <div className="product-image-wrap">
-        <img
-          src={imageUrl}
-          alt={exactImageUrl && !imageFailed ? `${product.product_name} product photo` : `${placeholder.label} category illustration`}
-          className="product-image"
-          loading={index < 4 ? "eager" : "lazy"}
-          fetchPriority={index < 4 ? "high" : "auto"}
-          decoding="async"
-          onError={() => setImageFailed(true)}
-        />
-        {attribution && exactImageUrl && !imageFailed ? (
-          <a className="image-source-badge is-exact" href={attribution.source_url} target="_blank" rel="noreferrer">
-            {photoSource} · {attribution.license}
-          </a>
-        ) : (
-          <span className={`image-source-badge ${exactImageUrl && !imageFailed ? "is-exact" : "is-fallback"}`}>
-            {exactImageUrl && !imageFailed ? photoSource : `${placeholder.label} illustration`}
-          </span>
-        )}
-      </div>
+      <ProductImage product={product} className="product-image-wrap" eager={index < 4} />
       <div className="recommendation-card-rank">
         <span className="rank-number">
           {String(index + 1).padStart(2, "0")}
@@ -479,6 +426,7 @@ function SkinProfile() {
   const [recommendations, setRecommendations] = useState([]);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState("");
 
   function toggleConcern(concern) {
@@ -514,36 +462,28 @@ function SkinProfile() {
       top_n: 10,
     };
 
+    setSlow(false);
+
     try {
-      const response = await fetch(API_URL, {
+      const data = await fetchJson("recommendations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(requestBody),
+        onSlow: () => setSlow(true),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const detail =
-          typeof data.detail === "string"
-            ? data.detail
-            : data.detail?.message || "Unable to generate recommendations.";
-
-        throw new Error(detail);
-      }
 
       setRecommendations(data.recommendations || []);
       setSubmitted(true);
+      requestAnimationFrame(() => {
+        document.getElementById("skin-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } catch (err) {
-      setError(
-        err.message === "Failed to fetch"
-          ? "Cannot connect to SkinMatch AI. Please check that the backend is running."
-          : err.message
-      );
+      setError(err.message || "Unable to generate recommendations.");
     } finally {
       setLoading(false);
+      setSlow(false);
     }
   }
 
@@ -715,7 +655,7 @@ function SkinProfile() {
               {loading ? (
                 <>
                   <LoaderCircle size={18} className="loading-icon" />
-                  Finding your products...
+                  {slow ? "Waking up the service…" : "Finding your products…"}
                 </>
               ) : (
                 <>
@@ -794,7 +734,7 @@ function SkinProfile() {
                 ))}
               </div>
             ) : (
-              <p>No matching products were found. Try changing your filters.</p>
+              <p className="recommendation-empty">No matching products were found. Try selecting fewer concerns or a higher budget.</p>
             )}
 
             <button

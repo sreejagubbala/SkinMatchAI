@@ -92,9 +92,13 @@ function App() {
 
             <div className="hero-image">
   <img
-  src="https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000"
+  src="https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=900"
+    srcSet="https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=450 450w, https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=900 900w, https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1440 1440w"
+    sizes="(max-width: 650px) 85vw, 470px"
   alt="Minimal skincare products arranged in a calming natural setting"
   loading="eager"
+  fetchPriority="high"
+  decoding="async"
 />
   <div className="hero-image-caption">
     <span>THE ART OF SKINCARE</span>
@@ -199,7 +203,9 @@ function App() {
               <div className="discover-art">
   <img
     className="discover-art-image"
-    src="https://images.unsplash.com/photo-1693004927824-f2623bbedc8b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000"
+    src="https://images.unsplash.com/photo-1693004927824-f2623bbedc8b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=600"
+    srcSet="https://images.unsplash.com/photo-1693004927824-f2623bbedc8b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=300 300w, https://images.unsplash.com/photo-1693004927824-f2623bbedc8b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=600 600w, https://images.unsplash.com/photo-1693004927824-f2623bbedc8b?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=960 960w"
+    sizes="(max-width: 650px) 90vw, 260px"
     alt="A woman enjoying her skincare routine"
     loading="lazy"
   />
@@ -259,7 +265,9 @@ function App() {
           <div className="gallery-grid">
             <article className="gallery-card gallery-card-large">
               <img
-                src="https://images.unsplash.com/photo-1748543668699-a8a9398e9161?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000"
+                src="https://images.unsplash.com/photo-1748543668699-a8a9398e9161?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1200"
+    srcSet="https://images.unsplash.com/photo-1748543668699-a8a9398e9161?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=600 600w, https://images.unsplash.com/photo-1748543668699-a8a9398e9161?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1200 1200w, https://images.unsplash.com/photo-1748543668699-a8a9398e9161?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1920 1920w"
+    sizes="(max-width: 900px) 100vw, 60vw"
                 alt="Skincare creams, gels and product textures"
                 loading="lazy"
               />
@@ -272,7 +280,9 @@ function App() {
 
             <article className="gallery-card">
               <img
-                src="https://images.unsplash.com/photo-1748543669178-efd3de4e64e0?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000"
+                src="https://images.unsplash.com/photo-1748543669178-efd3de4e64e0?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=800"
+    srcSet="https://images.unsplash.com/photo-1748543669178-efd3de4e64e0?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=400 400w, https://images.unsplash.com/photo-1748543669178-efd3de4e64e0?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=800 800w, https://images.unsplash.com/photo-1748543669178-efd3de4e64e0?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1280 1280w"
+    sizes="(max-width: 900px) 100vw, 35vw"
                 alt="Skincare serums arranged with botanical leaves"
                 loading="lazy"
               />
@@ -285,7 +295,9 @@ function App() {
 
             <article className="gallery-card">
               <img
-                src="https://images.unsplash.com/photo-1778373620793-a369943bf9b3?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000"
+                src="https://images.unsplash.com/photo-1778373620793-a369943bf9b3?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=800"
+    srcSet="https://images.unsplash.com/photo-1778373620793-a369943bf9b3?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=400 400w, https://images.unsplash.com/photo-1778373620793-a369943bf9b3?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=800 800w, https://images.unsplash.com/photo-1778373620793-a369943bf9b3?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=75&w=1280 1280w"
+    sizes="(max-width: 900px) 100vw, 35vw"
                 alt="Skincare bottles and cream jar in a warm setting"
                 loading="lazy"
               />
@@ -306,7 +318,7 @@ function App() {
 
         {/* Footer */}
         <footer className="footer">
-          <a href="#" className="brand">
+          <a href="#top" className="brand">
             <span className="brand-icon">
               <Sparkles size={17} />
             </span>

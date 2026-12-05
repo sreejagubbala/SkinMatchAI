@@ -241,28 +241,57 @@ export function productImageSourceFor(productId) {
 }
 // Try an attributed, high-confidence community match for products without a
 // local or product-ID image. A category illustration remains the last resort.
+// Lookups are cached per session so re-rendered cards don't repeat requests.
+const communityImageCache = new Map();
+
 export function useResolvedProductImage(productId) {
   const exactUrl = exactProductImageFor(productId);
   const exactSource = productImageSourceFor(productId);
-  const [communityImage, setCommunityImage] = useState(null);
+  const cached = communityImageCache.get(productId);
+  const [lookup, setLookup] = useState(() => ({
+    productId,
+    image: cached ?? null,
+    done: Boolean(exactUrl) || cached !== undefined,
+  }));
+  const current = lookup.productId === productId
+    ? lookup
+    : { productId, image: cached ?? null, done: Boolean(exactUrl) || cached !== undefined };
 
   useEffect(() => {
-    if (!productId || exactProductImageFor(productId)) return undefined;
+    if (!productId || exactProductImageFor(productId) || communityImageCache.has(productId)) {
+      setLookup({ productId, image: communityImageCache.get(productId) ?? null, done: true });
+      return undefined;
+    }
 
     const controller = new AbortController();
+    setLookup({ productId, image: null, done: false });
+    // Don't keep a card waiting on a slow lookup; a late match still fades in.
+    const giveUpTimer = setTimeout(() => {
+      setLookup((previous) => (previous.productId === productId ? { ...previous, done: true } : previous));
+    }, 8000);
     fetch(apiUrl(`product-image/${encodeURIComponent(productId)}`), { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (data?.image) setCommunityImage(data.image);
+        const image = data?.image?.image_url ? data.image : null;
+        communityImageCache.set(productId, image);
+        setLookup({ productId, image, done: true });
       })
-      .catch(() => {});
+      .catch((error) => {
+        if (error?.name !== "AbortError") setLookup({ productId, image: null, done: true });
+      })
+      .finally(() => clearTimeout(giveUpTimer));
 
-    return () => controller.abort();
+    return () => {
+      clearTimeout(giveUpTimer);
+      controller.abort();
+    };
   }, [productId]);
 
+  const communityImage = current.image;
   return {
     imageUrl: exactUrl || communityImage?.image_url || null,
     source: exactSource || communityImage?.source_name || null,
     attribution: OPEN_BEAUTY_FACTS_ATTRIBUTION[productId] || communityImage,
+    pending: !exactUrl && !current.done,
   };
 }

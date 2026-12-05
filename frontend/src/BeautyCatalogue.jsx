@@ -1,8 +1,8 @@
 
-import { useEffect, useState } from "react";
-import { Search, ArrowRight, Star, X } from "lucide-react";
-import { fallbackForCategory, useResolvedProductImage } from "./productImages";
-import { apiUrl } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import { Search, ArrowRight, Star, X, RotateCcw, PackageSearch } from "lucide-react";
+import ProductImage from "./ProductImage";
+import { fetchJson } from "./api";
 
 const INITIAL_PRODUCTS = 8;
 const LOAD_MORE_COUNT = 8;
@@ -28,42 +28,58 @@ const formatPrice = (price) => {
   }).format(Number(price));
 };
 
-function ProductDetails({ productId, onClose }) {
+function DetailsSkeleton() {
+  return (
+    <div className="catalogue-detail-skeleton" aria-hidden="true">
+      <span className="skeleton-line is-short" />
+      <span className="skeleton-line is-title" />
+      <span className="skeleton-line is-medium" />
+      <span className="skeleton-line" />
+      <span className="skeleton-line" />
+      <span className="skeleton-line is-medium" />
+    </div>
+  );
+}
+
+function ProductDetails({ productId, preview, onClose }) {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
-    async function loadProduct() {
-      try {
-        const response = await fetch(
-          apiUrl(`products/${encodeURIComponent(productId)}`)
-        );
+    fetchJson(`products/${encodeURIComponent(productId)}`, { signal: controller.signal })
+      .then((data) => setProduct(data?.product || data))
+      .catch((err) => {
+        if (err?.name !== "AbortError") setError(err.message || "Unable to load product information.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-        if (!response.ok) {
-          throw new Error("Unable to load product information.");
-        }
-
-        const data = await response.json();
-
-        if (active) {
-          setProduct(data.product || data);
-        }
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    loadProduct();
-
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [productId]);
+
+  // Close on Escape and keep the page behind the panel from scrolling.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  const shown = product || preview;
+  const highlights = product?.product_highlights?.length
+    ? product.product_highlights
+    : null;
+  const ingredientText = product?.ingredient_text || product?.ingredients;
 
   return (
     <div className="catalogue-detail-backdrop" onClick={onClose}>
@@ -79,51 +95,78 @@ function ProductDetails({ productId, onClose }) {
           className="catalogue-close"
           onClick={onClose}
           aria-label="Close product details"
+          autoFocus
         >
           <X size={20} />
         </button>
 
+        {shown && (
+          <ProductImage product={shown} className="catalogue-detail-media" eager />
+        )}
+
+        {shown && (
+          <>
+            <span className="section-eyebrow">{shown.primary_category}</span>
+            <h2>{shown.product_name}</h2>
+            <p className="catalogue-detail-brand">{shown.brand_name}</p>
+
+            <div className="catalogue-detail-stats">
+              <div>
+                <span>Price</span>
+                <strong>{formatPrice(shown.price_inr)}</strong>
+              </div>
+              <div>
+                <span>Rating</span>
+                <strong>
+                  <Star size={14} fill="currentColor" /> {Number(shown.rating || 0).toFixed(1)}
+                  <small> / 5</small>
+                </strong>
+              </div>
+              <div>
+                <span>Reviews</span>
+                <strong>{Number(shown.reviews || 0).toLocaleString("en-IN")}</strong>
+              </div>
+            </div>
+          </>
+        )}
+
         {loading ? (
-          <p>Loading product details...</p>
+          <DetailsSkeleton />
         ) : error ? (
-          <p>{error}</p>
+          <p className="catalogue-detail-error" role="alert">{error}</p>
         ) : product ? (
           <>
-            <span className="section-eyebrow">
-              {product.primary_category}
-            </span>
+            {(product.secondary_category || product.size) && (
+              <dl className="catalogue-detail-facts">
+                {product.secondary_category && (
+                  <div><dt>Subcategory</dt><dd>{product.secondary_category}</dd></div>
+                )}
+                {product.size && (
+                  <div><dt>Size</dt><dd>{product.size}</dd></div>
+                )}
+              </dl>
+            )}
 
-            <h2>{product.product_name}</h2>
-
-            <p className="catalogue-detail-brand">
-              {product.brand_name}
-            </p>
-
-            <div className="catalogue-detail-price">
-              {formatPrice(product.price_inr)}
-            </div>
-
-            <p>
-              <strong>Rating:</strong>{" "}
-              {Number(product.rating || 0).toFixed(1)} / 5
-            </p>
-
-            <p>
-              <strong>Reviews:</strong>{" "}
-              {Number(product.reviews || 0).toLocaleString("en-IN")}
-            </p>
-
-            {product.highlights && (
+            {highlights ? (
+              <div className="catalogue-detail-section">
+                <h3>Product highlights</h3>
+                <div className="product-ingredient-list">
+                  {highlights.map((highlight) => (
+                    <span className="concern-detail-tag" key={highlight}>{highlight}</span>
+                  ))}
+                </div>
+              </div>
+            ) : product.highlights ? (
               <div className="catalogue-detail-section">
                 <h3>Product highlights</h3>
                 <p>{String(product.highlights)}</p>
               </div>
-            )}
+            ) : null}
 
-            {product.ingredients && (
+            {ingredientText && (
               <div className="catalogue-detail-section">
                 <h3>Ingredients</h3>
-                <p>{String(product.ingredients)}</p>
+                <p className="product-full-ingredient-list">{String(ingredientText)}</p>
               </div>
             )}
           </>
@@ -133,32 +176,17 @@ function ProductDetails({ productId, onClose }) {
   );
 }
 
-function CatalogueProductCard({ product, productIndex, imageFailed, onImageError, onSelect }) {
-  const fallbackImage = fallbackForCategory(product.primary_category);
-  const { imageUrl: productPhoto, source: photoSource, attribution } = useResolvedProductImage(product.product_id);
-  const imageUrl = imageFailed ? fallbackImage : productPhoto || fallbackImage;
-
+function CatalogueProductCard({ product, productIndex, onSelect }) {
   return (
-    <article className="catalogue-card" key={product.product_id}>
-      <div className="catalogue-card-image">
-        <img
-          src={imageUrl}
-          alt={productPhoto && !imageFailed ? `${product.product_name} product photo` : `${product.primary_category} category illustration`}
-          loading={productIndex < 4 ? "eager" : "lazy"}
-          fetchPriority={productIndex < 4 ? "high" : "auto"}
-          decoding="async"
-          onError={onImageError}
-        />
-        {attribution && productPhoto && !imageFailed ? (
-          <a className="image-source-badge is-exact" href={attribution.source_url} target="_blank" rel="noreferrer">
-            {photoSource} · {attribution.license}
-          </a>
-        ) : (
-          <span className={`image-source-badge ${productPhoto && !imageFailed ? "is-exact" : "is-fallback"}`}>
-            {productPhoto && !imageFailed ? photoSource : "Category illustration"}
-          </span>
-        )}
-      </div>
+    <article className="catalogue-card" style={{ "--card-index": productIndex % 8 }}>
+      <button
+        type="button"
+        className="catalogue-card-image-button"
+        onClick={onSelect}
+        aria-label={`View details for ${product.product_name}`}
+      >
+        <ProductImage product={product} className="catalogue-card-image" eager={productIndex < 4} />
+      </button>
 
       <div className="catalogue-card-content">
         <span className="catalogue-brand">{product.brand_name}</span>
@@ -176,6 +204,25 @@ function CatalogueProductCard({ product, productIndex, imageFailed, onImageError
   );
 }
 
+function CatalogueSkeleton({ count = INITIAL_PRODUCTS }) {
+  return (
+    <div className="catalogue-grid" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <div className="catalogue-card catalogue-card-skeleton" key={index}>
+          <div className="catalogue-card-image is-loading">
+            <span className="product-media-shimmer" />
+          </div>
+          <div className="catalogue-card-content">
+            <span className="skeleton-line is-short" />
+            <span className="skeleton-line" />
+            <span className="skeleton-line is-medium" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function BeautyCatalogue() {
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -184,68 +231,59 @@ function BeautyCatalogue() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [imageErrors, setImageErrors] = useState({});
+  const [slow, setSlow] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Wait for a pause in typing before searching.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // Load products whenever category or search changes.
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ limit: "100" });
+    if (category) params.set("category", category);
+    if (debouncedSearch) params.set("search", debouncedSearch);
 
-    async function loadProducts() {
-      setLoading(true);
-      setError("");
-      setProducts([]);
+    setLoading(true);
+    setSlow(false);
+    setError("");
 
-      try {
-        const params = new URLSearchParams({ limit: "100" });
-
-        if (category) {
-          params.set("category", category);
-        }
-
-        if (search.trim()) {
-          params.set("search", search.trim());
-        }
-
-        const response = await fetch(`${apiUrl("products")}?${params}`);
-
-        if (!response.ok) {
-          throw new Error("Unable to load the product catalogue.");
-        }
-
-        const data = await response.json();
-
-        if (active) {
-          setProducts(data.products || []);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message);
-        }
-      } finally {
-        if (active) {
+    fetchJson(`products?${params}`, {
+      signal: controller.signal,
+      onSlow: () => setSlow(true),
+    })
+      .then((data) => setProducts(data?.products || []))
+      .catch((err) => {
+        if (err?.name === "AbortError") return;
+        setProducts([]);
+        setError(err.message || "Unable to load the product catalogue.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
           setLoading(false);
+          setSlow(false);
         }
-      }
-    }
+      });
 
-    loadProducts();
-
-    return () => {
-      active = false;
-    };
-  }, [category, search]);
+    return () => controller.abort();
+  }, [category, debouncedSearch, reloadKey]);
 
   function updateCategory(nextCategory) {
     setCategory(nextCategory);
     setVisibleCount(INITIAL_PRODUCTS);
-    setImageErrors({});
   }
 
   function updateSearch(nextSearch) {
     setSearch(nextSearch);
     setVisibleCount(INITIAL_PRODUCTS);
-    setImageErrors({});
   }
+
+  const selected = products.find((item) => item.product_id === selectedProduct);
+  const closeDetails = useCallback(() => setSelectedProduct(null), []);
 
   return (
     <section className="beauty-catalogue" id="beauty-catalogue">
@@ -276,11 +314,22 @@ function BeautyCatalogue() {
 
           <input
             type="search"
+            enterKeyHint="search"
             placeholder="Search products or brands..."
             value={search}
             onChange={(event) => updateSearch(event.target.value)}
             aria-label="Search products or brands"
           />
+          {search && (
+            <button
+              type="button"
+              className="catalogue-search-clear"
+              onClick={() => updateSearch("")}
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
         <div
@@ -294,6 +343,7 @@ function BeautyCatalogue() {
               className={`catalogue-filter ${
                 category === item.value ? "active" : ""
               }`}
+              aria-pressed={category === item.value}
               onClick={() => updateCategory(item.value)}
             >
               {item.label}
@@ -315,16 +365,33 @@ function BeautyCatalogue() {
 
       {/* Product loading, errors and cards */}
       {loading ? (
-        <div className="catalogue-message">
-          Finding your products...
+        <div aria-live="polite" aria-busy="true">
+          <p className="catalogue-status">
+            {slow
+              ? "Waking up the catalogue service. The first load can take up to a minute…"
+              : "Finding your products…"}
+          </p>
+          <CatalogueSkeleton />
         </div>
       ) : error ? (
-        <div className="catalogue-message catalogue-error">
-          {error}
+        <div className="catalogue-message catalogue-error" role="alert">
+          <PackageSearch size={30} strokeWidth={1.5} />
+          <strong>We couldn't load the collection.</strong>
+          <p>{error}</p>
+          <button type="button" className="catalogue-retry" onClick={() => setReloadKey((key) => key + 1)}>
+            <RotateCcw size={15} /> Try again
+          </button>
         </div>
       ) : products.length === 0 ? (
         <div className="catalogue-message">
-          No products found. Try another search or category.
+          <PackageSearch size={30} strokeWidth={1.5} />
+          <strong>No products found.</strong>
+          <p>Try another search term or category.</p>
+          {(search || category) && (
+            <button type="button" className="catalogue-retry" onClick={() => { updateSearch(""); updateCategory(""); }}>
+              Clear filters
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -334,8 +401,6 @@ function BeautyCatalogue() {
                 key={product.product_id}
                 product={product}
                 productIndex={productIndex}
-                imageFailed={Boolean(imageErrors[product.product_id])}
-                onImageError={() => setImageErrors((previous) => ({ ...previous, [product.product_id]: true }))}
                 onSelect={() => setSelectedProduct(product.product_id)}
               />
             ))}
@@ -367,7 +432,8 @@ function BeautyCatalogue() {
       {selectedProduct && (
         <ProductDetails
           productId={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
+          preview={selected}
+          onClose={closeDetails}
         />
       )}
     </section>
