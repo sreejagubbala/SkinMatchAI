@@ -1,9 +1,15 @@
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 const localApiUrl = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "";
 
-export const API_BASE_URL = (
-  configuredApiUrl || localApiUrl
-).replace(/\/+$/, "");
+function normalizeApiUrl(url) {
+  const trimmed = String(url || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  // The API serves every route under /api. Accept a base URL with or without
+  // that suffix so a missing "/api" in the site settings cannot break calls.
+  return /\/api$/i.test(trimmed) ? trimmed : `${trimmed}/api`;
+}
+
+export const API_BASE_URL = normalizeApiUrl(configuredApiUrl || localApiUrl);
 
 export function apiUrl(path = "") {
   if (!API_BASE_URL) {

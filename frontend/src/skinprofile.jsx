@@ -89,8 +89,8 @@ function ProductCard({ product, index }) {
   const [showDetails, setShowDetails] = useState(false);
   const [selectedIngredient, setSelectedIngredient] = useState("");
   const { imageUrl: exactImageUrl, source: photoSource, attribution } = useResolvedProductImage(product.product_id);
-  const fallbackImage = fallbackForCategory(product.primary_category);
   const [imageFailed, setImageFailed] = useState(false);
+  const fallbackImage = fallbackForCategory(product.primary_category, product.product_id, imageFailed ? 1 : 0);
   const imageUrl = imageFailed || !exactImageUrl ? fallbackImage : exactImageUrl;
 
 const category = String(
@@ -168,7 +168,7 @@ const placeholder = category.includes("skin")
       <div className="product-image-wrap">
         <img
           src={imageUrl}
-          alt={exactImageUrl && !imageFailed ? `${product.product_name} product photo` : `${placeholder.label} category illustration`}
+          alt={exactImageUrl && !imageFailed ? `${product.product_name} product photo` : `${placeholder.label} category photo`}
           className="product-image"
           loading={index < 4 ? "eager" : "lazy"}
           fetchPriority={index < 4 ? "high" : "auto"}
@@ -181,7 +181,7 @@ const placeholder = category.includes("skin")
           </a>
         ) : (
           <span className={`image-source-badge ${exactImageUrl && !imageFailed ? "is-exact" : "is-fallback"}`}>
-            {exactImageUrl && !imageFailed ? photoSource : `${placeholder.label} illustration`}
+            {exactImageUrl && !imageFailed ? photoSource : `${placeholder.label} photo`}
           </span>
         )}
       </div>

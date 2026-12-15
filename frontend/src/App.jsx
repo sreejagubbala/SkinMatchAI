@@ -165,7 +165,7 @@ function App() {
             </span>
             <div>
               <h3>Thoughtful discovery</h3>
-              <p>See when a card shows a matched photo or a category illustration.</p>
+              <p>See when a card shows a matched product photo or a category photo.</p>
             </div>
           </div>
         </section>

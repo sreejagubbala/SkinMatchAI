@@ -31,24 +31,95 @@ export const OPEN_BEAUTY_FACTS_ATTRIBUTION = {
 const SEPHORA_RESEARCH_IMAGES_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_SEPHORA_RESEARCH_IMAGES === "true";
 
-// Locally authored category illustrations used when no verified product photo is available.
+// Category photos used when no verified product photo is available. They show
+// typical products of the category, not the exact brand item. Each category has
+// several photos so that cards look different. Photos are from Pexels under the
+// Pexels License: https://www.pexels.com/license/
 export const CATEGORY_FALLBACKS = {
-  skincare: "/product-images/fallback-skincare.svg",
-  hair: "/product-images/fallback-hair.svg",
-  makeup: "/product-images/fallback-makeup.svg",
-  body: "/product-images/fallback-bath-body.svg",
-  fragrance: "/product-images/fallback-fragrance.svg",
-  beauty: "/product-images/fallback-beauty.svg",
+  skincare: [
+    "/product-images/category-skincare-1.jpg",
+    "/product-images/category-skincare-2.jpg",
+    "/product-images/category-skincare-3.jpg",
+    "/product-images/category-skincare-4.jpg",
+    "/product-images/category-skincare-5.jpg",
+    "/product-images/category-skincare-6.jpg",
+  ],
+  hair: [
+    "/product-images/category-hair-1.jpg",
+    "/product-images/category-hair-2.jpg",
+    "/product-images/category-hair-3.jpg",
+    "/product-images/category-hair-4.jpg",
+    "/product-images/category-hair-5.jpg",
+  ],
+  makeup: [
+    "/product-images/category-makeup-1.jpg",
+    "/product-images/category-makeup-2.jpg",
+    "/product-images/category-makeup-3.jpg",
+    "/product-images/category-makeup-4.jpg",
+    "/product-images/category-makeup-5.jpg",
+    "/product-images/category-makeup-6.jpg",
+  ],
+  body: [
+    "/product-images/category-body-1.jpg",
+    "/product-images/category-body-2.jpg",
+    "/product-images/category-body-3.jpg",
+    "/product-images/category-body-4.jpg",
+    "/product-images/category-body-5.jpg",
+    "/product-images/category-body-6.jpg",
+  ],
+  fragrance: [
+    "/product-images/category-fragrance-1.jpg",
+    "/product-images/category-fragrance-2.jpg",
+    "/product-images/category-fragrance-3.jpg",
+    "/product-images/category-fragrance-4.jpg",
+    "/product-images/category-fragrance-5.jpg",
+    "/product-images/category-fragrance-6.jpg",
+  ],
+  beauty: [
+    "/product-images/category-beauty-1.jpg",
+    "/product-images/category-beauty-2.jpg",
+    "/product-images/category-beauty-3.jpg",
+    "/product-images/category-beauty-4.jpg",
+    "/product-images/category-beauty-5.jpg",
+    "/product-images/category-beauty-6.jpg",
+  ],
 };
 
-export function fallbackForCategory(category = "") {
+function categoryKey(category = "") {
   const value = String(category).toLowerCase();
-  if (value.includes("skin")) return CATEGORY_FALLBACKS.skincare;
-  if (value.includes("hair")) return CATEGORY_FALLBACKS.hair;
-  if (value.includes("makeup") || value.includes("tool") || value.includes("brush")) return CATEGORY_FALLBACKS.makeup;
-  if (value.includes("bath") || value.includes("body")) return CATEGORY_FALLBACKS.body;
-  if (value.includes("fragrance") || value.includes("perfume")) return CATEGORY_FALLBACKS.fragrance;
-  return CATEGORY_FALLBACKS.beauty;
+  if (value.includes("skin")) return "skincare";
+  if (value.includes("hair")) return "hair";
+  if (value.includes("makeup") || value.includes("tool") || value.includes("brush")) return "makeup";
+  if (value.includes("bath") || value.includes("body")) return "body";
+  if (value.includes("fragrance") || value.includes("perfume")) return "fragrance";
+  return "beauty";
+}
+
+export function categoryPhotosFor(category = "") {
+  return CATEGORY_FALLBACKS[categoryKey(category)];
+}
+
+function hashProductId(productId = "") {
+  let hash = 2166136261;
+  const value = String(productId);
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b) >>> 0;
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35) >>> 0;
+  hash ^= hash >>> 16;
+  return hash >>> 0;
+}
+
+// Pick one category photo per product. The same product always gets the same
+// photo, but neighbours in a category get different photos.
+export function fallbackForCategory(category = "", productId = "", offset = 0) {
+  const photos = categoryPhotosFor(category);
+  const index = (hashProductId(productId) + offset) % photos.length;
+  return photos[index];
 }
 
 

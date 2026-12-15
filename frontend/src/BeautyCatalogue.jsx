@@ -134,7 +134,7 @@ function ProductDetails({ productId, onClose }) {
 }
 
 function CatalogueProductCard({ product, productIndex, imageFailed, onImageError, onSelect }) {
-  const fallbackImage = fallbackForCategory(product.primary_category);
+  const fallbackImage = fallbackForCategory(product.primary_category, product.product_id, imageFailed ? 1 : 0);
   const { imageUrl: productPhoto, source: photoSource, attribution } = useResolvedProductImage(product.product_id);
   const imageUrl = imageFailed ? fallbackImage : productPhoto || fallbackImage;
 
@@ -143,7 +143,7 @@ function CatalogueProductCard({ product, productIndex, imageFailed, onImageError
       <div className="catalogue-card-image">
         <img
           src={imageUrl}
-          alt={productPhoto && !imageFailed ? `${product.product_name} product photo` : `${product.primary_category} category illustration`}
+          alt={productPhoto && !imageFailed ? `${product.product_name} product photo` : `${product.primary_category} category photo`}
           loading={productIndex < 4 ? "eager" : "lazy"}
           fetchPriority={productIndex < 4 ? "high" : "auto"}
           decoding="async"
@@ -155,7 +155,7 @@ function CatalogueProductCard({ product, productIndex, imageFailed, onImageError
           </a>
         ) : (
           <span className={`image-source-badge ${productPhoto && !imageFailed ? "is-exact" : "is-fallback"}`}>
-            {productPhoto && !imageFailed ? photoSource : "Category illustration"}
+            {productPhoto && !imageFailed ? photoSource : "Category photo"}
           </span>
         )}
       </div>
