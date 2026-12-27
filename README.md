@@ -2,6 +2,12 @@
 
 Personalized product discovery for skin, hair, and body concerns. The project combines a React interface with a FastAPI recommendation API and a product image coverage report.
 
+## Live demo
+
+<https://skinmatchai-083a.netlify.app>
+
+> The API runs on the Render free plan and sleeps when it is idle, so the first request can take up to a minute.
+
 ## Highlights
 
 - Guided recommendations for skincare, hair care, and body care.
